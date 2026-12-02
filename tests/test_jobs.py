@@ -38,6 +38,17 @@ class NormalizeUrlTests(unittest.TestCase):
         )
 
 
+class PlaceholderTitleTests(unittest.TestCase):
+    def test_rejects_template_variables(self):
+        for title in ("page_title", "{{ title }}", "job-title", "%s"):
+            self.assertTrue(jobs.is_placeholder_title(title), title)
+
+    def test_accepts_real_titles(self):
+        for title in ("Jobs at Anthropic", "Data Analyst, New Grad 2027",
+                      "Example Domain", "Careers"):
+            self.assertFalse(jobs.is_placeholder_title(title), title)
+
+
 class DuplicateTests(unittest.TestCase):
     def test_matches_on_company_and_title(self):
         entries = [{

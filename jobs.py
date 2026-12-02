@@ -114,7 +114,23 @@ def fetch_title(url):
     match = TITLE_PATTERN.search(body)
     if not match:
         return None
-    return " ".join(unescape(match.group(1)).split()) or None
+    title = " ".join(unescape(match.group(1)).split())
+    return title if title and not is_placeholder_title(title) else None
+
+
+def is_placeholder_title(title):
+    """True for an unrendered template, not a real page title.
+
+    Job boards are often JavaScript-rendered. Fetching one can return the
+    template shell, whose title is something like `page_title` or `{{title}}`
+    rather than the role. Greenhouse does this.
+    """
+    stripped = title.strip()
+    if "{{" in stripped or "}}" in stripped or "%s" in stripped:
+        return True
+    # A single lowercase snake_case or kebab-case token is a variable name,
+    # not a title a human wrote.
+    return bool(re.fullmatch(r"[a-z]+([_-][a-z]+)+", stripped))
 
 
 def company_from_url(url):
